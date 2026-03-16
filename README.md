@@ -1,115 +1,86 @@
-# 🏗 Scaffold-ETH 2
+# Neynar Score Lookup
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+A simple miniapp to check Neynar trust/reputation scores for any Farcaster user.
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+## Features
 
-> [!NOTE]
-> 🤖 Scaffold-ETH 2 is AI-ready! It has everything agents need to build on Ethereum. Check `.agents/`, `.claude/`, `.opencode` or `.cursor/` for more info.
+- Search by username or FID
+- View Neynar score (0-100%) with visual progress bar
+- See user profile (PFP, display name, bio)
+- Follower/following counts
+- Color-coded trust tiers (Very Low → Very High)
+- Share results via Farcaster composeCast
 
-⚙️ Built using NextJS, RainbowKit, Hardhat, Wagmi, Viem, and Typescript.
+## Tech Stack
 
-- ✅ **Contract Hot Reload**: Your frontend auto-adapts to your smart contract as you edit it.
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+- Next.js 15 + React 19
+- TypeScript
+- Tailwind CSS + DaisyUI
+- Scaffold-ETH 2 + MiniApp Extension
+- Neynar API (public endpoint)
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
-
-## Requirements
-
-Before you begin, you need to install the following tools:
-
-- [Node (>= v20.18.3)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
-- [Git](https://git-scm.com/downloads)
-
-## Quickstart
-
-To get started with Scaffold-ETH 2, follow the steps below:
-
-1. Install dependencies if it was skipped in CLI:
+## Project Structure
 
 ```
-cd my-dapp-example
-yarn install
+app/
+├── page.tsx              # Main UI - search & score display
+├── api/neynar-score/     # API route for Neynar lookups
+├── layout.tsx            # Root layout with metadata
+└── opengraph-image.tsx   # OG image for social sharing
+components/
+├── Footer.tsx            # Floating bottom nav with share
+└── MiniappProvider.tsx   # Farcaster SDK context
 ```
 
-2. Run a local network in the first terminal:
+## Environment Variables
 
-```
-yarn chain
-```
-
-This command starts a local Ethereum network using Hardhat. The network runs on your local machine and can be used for testing and development. You can customize the network configuration in `packages/hardhat/hardhat.config.ts`.
-
-3. On a second terminal, deploy the test contract:
-
-```
-yarn deploy
+```env
+NEXT_PUBLIC_APP_NAME='Neynar Score Lookup'
+NEXT_PUBLIC_APP_SUBTITLE="Check trust scores for any Farcaster user"
+NEXT_PUBLIC_APP_DESCRIPTION="A simple tool to lookup Neynar trust scores"
+NEXT_PUBLIC_APP_PRIMARY_CATEGORY=utility
+NEXT_PUBLIC_SPLASH_BACKGROUND_COLOR="#0f172a"
 ```
 
-This command deploys a test smart contract to the local network. The contract is located in `packages/hardhat/contracts` and can be modified to suit your needs. The `yarn deploy` command uses the deploy script located in `packages/hardhat/deploy` to deploy the contract to the network. You can also customize the deploy script.
+## API
 
-4. On a third terminal, start your NextJS app:
+### GET /api/neynar-score?identifier={username_or_fid}
 
+Returns user data with Neynar score:
+
+```json
+{
+  "fid": 366713,
+  "username": "nikolaii.eth",
+  "displayName": "nikolaii.eth 🚀",
+  "pfpUrl": "https://...",
+  "score": 0.87,
+  "scoreTier": "high",
+  "followerCount": 65101,
+  "followingCount": 1234,
+  "bio": "Building cool stuff",
+  "primaryAddress": "0x..."
+}
 ```
-yarn start
-```
 
-Visit your app on: `http://localhost:3000`. You can interact with your smart contract using the `Debug Contracts` page. You can tweak the app config in `packages/nextjs/scaffold.config.ts`.
+## Score Tiers
 
-Run smart contract test with `yarn hardhat:test`
+| Range | Tier | Color |
+|-------|------|-------|
+| 0.9-1.0 | Very High | Blue |
+| 0.7-0.9 | High | Emerald |
+| 0.5-0.7 | Medium | Yellow |
+| 0.3-0.5 | Low | Orange |
+| 0.0-0.3 | Very Low | Red |
 
-- Edit your smart contracts in `packages/hardhat/contracts`
-- Edit your frontend homepage at `packages/nextjs/app/page.tsx`. For guidance on [routing](https://nextjs.org/docs/app/building-your-application/routing/defining-routes) and configuring [pages/layouts](https://nextjs.org/docs/app/building-your-application/routing/pages-and-layouts) checkout the Next.js documentation.
-- Edit your deployment scripts in `packages/hardhat/deploy`
+## Design
 
-## 🚀 Miniapp Functionality
+Mobile-first design optimized for Farcaster miniapp frame (~375px width):
+- Blue/purple color scheme for trust/tech feel
+- Large touch targets (48px minimum)
+- Floating bottom navigation
+- Dark/light mode support
 
-Miniapp extension adds functionality to easily create a Farcaster/Base MiniApp. It will take care of manifest file generation at .well-known/farcatser.json as well as generation of the metatags required for miniapp rendering in Farcaster/Base feed.
+## Attribution
 
-### Requirements
-
-According to [MiniApp SDK documentation](https://miniapps.farcaster.xyz/docs/getting-started):
-
-- Node.js 22.11.0 or higher (LTS version recommended)
-- Check your version: ```node --version```
-- Download from [nodejs.org](https://nodejs.org)
-
-### Installation
-- Copy packages/nextjs/.env.example to packages/nextjs/.env
-- Run ngrok (or other) externally available tunnel
-```typescript
-ngrok http http://localhost:3000 --url https://yoursubdomian.ngrok.dev
-```
-- Update ```NEXT_PUBLIC_URL``` in packages/nextjs/.env for your domain
-- Go to https://farcaster.xyz/~/developers/mini-apps/preview , enter your app domain and click "Open URL as Mini App"
-
-Your miniapp should render as a MiniApp in Farcaster Preview
-
-![MiniApp Preview](https://raw.githubusercontent.com/NikolaiL/miniapp/master/images/MiniAppScreenshot.png)
-
-For production you will need to generate the manifest accountAssociation values for your production domain and add them to the .env file (```FARCASTER_HEADER, FARCASTER_PAYLOAD, FARCASTER_SIGNATURE```). You can generate them using [Farcaster Manifest Tools](https://farcaster.xyz/~/developers/mini-apps/manifest).
-
-### 🔗 Links
-
-- [Farcaster MiniApp Documentation](https://miniapps.farcaster.xyz)
-- [Farcaster MiniApp DevTools](https://farcaster.xyz/~/developers/)
-- [Base Miniapp Preview](https://www.base.dev/preview)
-
-## Documentation
-
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
-
-To know more about its features, check out our [website](https://scaffoldeth.io).
-
-## Contributing to Scaffold-ETH 2
-
-We welcome contributions to Scaffold-ETH 2!
-
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+Built with @viniapp

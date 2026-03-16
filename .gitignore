@@ -21,3 +21,17 @@ node_modules
 
 # cli
 dist
+
+# viniapp reference files
+.factory/
+AGENTS.md
+DESIGN.md
+DESIGN_SPEC.md
+SMART_CONTRACTS.md
+GAMES.md
+X402_REFERENCE.md
+COMPONENT_PATTERNS.md
+enhance.md
+enhancement-prompt.md
+
+# SCAFFOLD_ETH.md should be committed (renamed from AGENTS.md)

@@ -1,80 +1,66 @@
-import React from "react";
-import Link from "next/link";
-import { useFetchNativeCurrencyPrice } from "@scaffold-ui/hooks";
-import { hardhat } from "viem/chains";
-import { CurrencyDollarIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { HeartIcon } from "@heroicons/react/24/outline";
-import { SwitchTheme } from "~~/components/SwitchTheme";
-import { BuidlGuidlLogo } from "~~/components/assets/BuidlGuidlLogo";
-import { Faucet } from "~~/components/scaffold-eth";
-import { useTargetNetwork } from "~~/hooks/scaffold-eth/useTargetNetwork";
+"use client";
 
-/**
- * Site footer
- */
+import Link from "next/link";
+import { useTheme } from "next-themes";
+import { HomeIcon, MoonIcon, ShareIcon, SunIcon } from "@heroicons/react/24/outline";
+import { useMiniapp } from "~~/components/MiniappProvider";
+
 export const Footer = () => {
-  const { targetNetwork } = useTargetNetwork();
-  const isLocalNetwork = targetNetwork.id === hardhat.id;
-  const { price: nativeCurrencyPrice } = useFetchNativeCurrencyPrice();
+  const { theme, setTheme } = useTheme();
+  const { composeCast, context } = useMiniapp();
+  const appUrl = process.env.NEXT_PUBLIC_URL || window.location.origin;
+  const bottomInset = context?.client?.safeAreaInsets?.bottom ?? 8;
+
+  const handleShare = () => {
+    composeCast?.({
+      text: "Check Neynar scores for any Farcaster user 🔍\n\ncreated with @viniapp",
+      embeds: [appUrl],
+    });
+  };
+
+  const toggleTheme = () => {
+    setTheme(theme === "dark" ? "light" : "dark");
+  };
 
   return (
-    <div className="min-h-0 py-5 px-1 mb-11 lg:mb-0">
-      <div>
-        <div className="fixed flex justify-between items-center w-full z-10 p-4 bottom-0 left-0 pointer-events-none">
-          <div className="flex flex-col md:flex-row gap-2 pointer-events-auto">
-            {nativeCurrencyPrice > 0 && (
-              <div>
-                <div className="btn btn-primary btn-sm font-normal gap-1 cursor-auto">
-                  <CurrencyDollarIcon className="h-4 w-4" />
-                  <span>{nativeCurrencyPrice.toFixed(2)}</span>
-                </div>
-              </div>
-            )}
-            {isLocalNetwork && (
-              <>
-                <Faucet />
-                <Link href="/blockexplorer" passHref className="btn btn-primary btn-sm font-normal gap-1">
-                  <MagnifyingGlassIcon className="h-4 w-4" />
-                  <span>Block Explorer</span>
-                </Link>
-              </>
-            )}
-          </div>
-          <SwitchTheme className={`pointer-events-auto ${isLocalNetwork ? "self-end md:self-auto" : ""}`} />
-        </div>
+    <nav
+      className="fixed bottom-0 left-0 right-0 z-50 bg-base-200 border-t border-base-300"
+      style={{ paddingBottom: bottomInset }}
+    >
+      <div className="flex justify-around items-center h-16 max-w-md mx-auto">
+        <Link
+          href="/"
+          className="flex flex-col items-center gap-1 text-xs min-w-[56px] min-h-[48px] justify-center text-base-content/70 hover:text-primary"
+        >
+          <HomeIcon className="h-6 w-6" />
+          <span>Home</span>
+        </Link>
+
+        <button
+          onClick={handleShare}
+          className="flex flex-col items-center gap-1 text-xs min-w-[56px] min-h-[48px] justify-center text-base-content/70 hover:text-primary"
+        >
+          <ShareIcon className="h-6 w-6" />
+          <span>Share</span>
+        </button>
+
+        <button
+          onClick={toggleTheme}
+          className="flex flex-col items-center gap-1 text-xs min-w-[56px] min-h-[48px] justify-center text-base-content/70 hover:text-primary"
+        >
+          {theme === "dark" ? (
+            <>
+              <SunIcon className="h-6 w-6" />
+              <span>Light</span>
+            </>
+          ) : (
+            <>
+              <MoonIcon className="h-6 w-6" />
+              <span>Dark</span>
+            </>
+          )}
+        </button>
       </div>
-      <div className="w-full">
-        <ul className="menu menu-horizontal w-full">
-          <div className="flex justify-center items-center gap-2 text-sm w-full">
-            <div className="text-center">
-              <a href="https://github.com/scaffold-eth/se-2" target="_blank" rel="noreferrer" className="link">
-                Fork me
-              </a>
-            </div>
-            <span>·</span>
-            <div className="flex justify-center items-center gap-2">
-              <p className="m-0 text-center">
-                Built with <HeartIcon className="inline-block h-4 w-4" /> at
-              </p>
-              <a
-                className="flex justify-center items-center gap-1"
-                href="https://buidlguidl.com/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                <BuidlGuidlLogo className="w-3 h-5 pb-1" />
-                <span className="link">BuidlGuidl</span>
-              </a>
-            </div>
-            <span>·</span>
-            <div className="text-center">
-              <a href="https://t.me/joinchat/KByvmRe5wkR-8F_zz6AjpA" target="_blank" rel="noreferrer" className="link">
-                Support
-              </a>
-            </div>
-          </div>
-        </ul>
-      </div>
-    </div>
+    </nav>
   );
 };

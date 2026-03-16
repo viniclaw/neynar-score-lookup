@@ -5,9 +5,11 @@ import { ThemeProvider } from "~~/components/ThemeProvider";
 import "~~/styles/globals.css";
 import { getMetadata } from "~~/utils/scaffold-eth/getMetadata";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = getMetadata({
-  title: "Scaffold-ETH 2 MiniApp",
-  description: "Built with 🏗 Scaffold-ETH 2 and MiniApp Extension",
+  title: "Neynar Score Lookup",
+  description: "Check trust scores for any Farcaster user",
 });
 
 const ScaffoldEthApp = ({ children }: { children: React.ReactNode }) => {
